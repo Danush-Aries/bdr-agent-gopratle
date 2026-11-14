@@ -10,10 +10,11 @@ GOPRATLE_PITCH = (
     "or celebrations—without the guesswork."
 )
 
-# --- API keys / config (fill in .env) ---
+# --- API keys / config (fill in .env locally — NEVER commit real keys) ---
 GOOGLE_SHEET_ID = os.getenv("GOOGLE_SHEET_ID", "")
 GOOGLE_SHEETS_CREDENTIALS_PATH = os.getenv("GOOGLE_SHEETS_CREDENTIALS_PATH", "credentials.json")
-SEARCH_API_KEY = os.getenv("SEARCH_API_KEY", "")      # Serper.dev / Google Custom Search
+SEARCH_API_KEY = os.getenv("SEARCH_API_KEY", "")        # Serper.dev / Google Custom Search (for live research)
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")        # NVIDIA NIM API key (for AI-powered pitches)
 EMAIL_API_KEY = os.getenv("EMAIL_API_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 

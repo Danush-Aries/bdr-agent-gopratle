@@ -1,8 +1,7 @@
 """AI-powered pitch generator — the 'something new' that makes the agent stand out.
 
-Uses an OpenAI-compatible LLM to write a unique, personalized 3-line pitch per
-lead based on their actual role and company. Falls back to a solid template if
-no API key is configured (demo mode).
+Supports NVIDIA NIM (via NVIDIA_API_KEY) as the LLM provider, with OpenRouter as
+a fallback. Falls back to a template pitch if no API key is configured (demo mode).
 """
 from __future__ import annotations
 
@@ -10,20 +9,17 @@ import os
 
 import requests
 
-from config import GOPRATLE_PITCH, YOUR_NAME
+from config import DEMO_MODE, GOPRATLE_PITCH, NVIDIA_API_KEY, YOUR_NAME
 
+NVIDIA_NIM_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
 def generate_ai_pitch(lead: dict, company: str, city: str) -> str:
     """Generate a personalized 3-line pitch using an LLM.
 
-    Falls back to the template pitch if OPENROUTER_API_KEY is not set.
+    Priority: NVIDIA NIM -> OpenRouter -> template fallback.
     """
-    api_key = os.getenv("OPENROUTER_API_KEY", "")
-    if not api_key:
-        return generate_template_pitch(lead, company, city)
-
     name = lead.get("name", "there")
     role = lead.get("role", "the events lead")
 
@@ -41,30 +37,62 @@ def generate_ai_pitch(lead: dict, company: str, city: str) -> str:
         f"{YOUR_NAME}."
     )
 
-    try:
-        resp = requests.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "openrouter/auto",
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "temperature": 0.7,
-                "max_tokens": 200,
-            },
-            timeout=30,
-        )
-        resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"].strip()
-        return content
-    except Exception as exc:  # noqa: BLE001
-        print(f"[ai_pitch] LLM call failed ({exc}); falling back to template.")
-        return generate_template_pitch(lead, company, city)
+    # --- Try NVIDIA NIM first ---
+    if NVIDIA_API_KEY and not DEMO_MODE:
+        try:
+            resp = requests.post(
+                NVIDIA_NIM_URL,
+                headers={
+                    "Authorization": f"Bearer {NVIDIA_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": "meta/llama-3.1-8b-instruct",
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 200,
+                },
+                timeout=30,
+            )
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"].strip()
+            return content
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ai_pitch] NVIDIA NIM call failed ({exc}); trying OpenRouter...")
+
+    # --- Try OpenRouter as fallback ---
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "")
+    if openrouter_key and not DEMO_MODE:
+        try:
+            resp = requests.post(
+                OPENROUTER_URL,
+                headers={
+                    "Authorization": f"Bearer {openrouter_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": "openrouter/auto",
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 200,
+                },
+                timeout=30,
+            )
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"].strip()
+            return content
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ai_pitch] OpenRouter call failed ({exc}); falling back to template.")
+
+    # --- Demo mode or no keys: template fallback ---
+    print("[ai_pitch] No API key or DEMO_MODE=true — using template pitch.")
+    return generate_template_pitch(lead, company, city)
 
 
 def generate_template_pitch(lead: dict, company: str, city: str) -> str:

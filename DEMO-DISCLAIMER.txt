@@ -4,18 +4,16 @@ This project is a **demo assignment submission** for the GoPratle AI Workflow & 
 
 ## Important notices
 
-1. **No API keys are used.** The agent runs in demo mode (`DEMO_MODE=true`) using sample data only. No real keys (OpenRouter, Serper, Google Sheets, email providers) are required or included.
+1. **No API keys are committed to GitHub.** The agent supports NVIDIA NIM (via `NVIDIA_API_KEY`) and OpenRouter for AI-powered pitches, but all keys are kept **locally only** in a `.env` file that is listed in `.gitignore` and never pushed.
 
-2. **No emails or messages are sent.** The outreach step only prints a draft to the terminal. No real outreach, email, Telegram, or WhatsApp messages are sent to any person or company.
+2. **NVIDIA API used locally.** The AI pitch feature has been tested locally with a real NVIDIA NIM API key. The key itself is not included in this repository.
 
-3. **Sample data only.** The lead names, companies, cities, roles, and contact details shown in the output are illustrative samples, not real people.
+3. **No emails or messages are sent.** The outreach step only prints a draft to the terminal. No real outreach, email, Telegram, or WhatsApp messages are sent to any person or company.
 
-4. **Purpose.** This demonstrates the full pipeline (research → pitch → log → outreach) as requested in the assignment brief: build a lightweight BDR Lead Enrichment & Outreach Agent.
+4. **Sample data only.** The lead names, companies, cities, roles, and contact details shown in demo output are illustrative samples, not real people.
 
-To run the demo:
+5. **To run live:** Copy `.env.example` to `.env`, add your own NVIDIA NIM key (and other keys), set `DEMO_MODE=false`, then run `python3 main.py "Company Name" "City"`.
 
-```bash
-python3 main.py "Zomato" "Gurgaon"
-```
+## Purpose
 
-No configuration needed for the demo run.
+Demonstrates the full pipeline (research → AI pitch → log → outreach) as requested in the assignment brief: build a lightweight BDR Lead Enrichment & Outreach Agent.

@@ -37,14 +37,20 @@ python3 main.py "Zomato" "Gurgaon"
 
 You'll see the full pipeline output in the terminal — record your screen here to show it running end-to-end.
 
-## Plug in real credentials
-1. Copy `.env.example` to `.env` and fill in:
-   - `GOOGLE_SHEET_ID` — your sheet
+## Plug in real credentials (for live runs)
+
+1. Copy `.env.example` to `.env` and fill in your own keys **locally**:
+   - `GOOGLE_SHEET_ID` — your Google Sheet ID
    - `GOOGLE_SHEETS_CREDENTIALS_PATH` — path to service-account JSON
-   - `SEARCH_API_KEY` — Serper.dev or Google Custom Search key (for research)
-   - `OPENROUTER_API_KEY` — for AI-powered personalized pitches (the "something new")
+   - `SEARCH_API_KEY` — Serper.dev or Google Custom Search key (for live lead research)
+   - `NVIDIA_API_KEY` — your NVIDIA NIM API key (for AI-powered pitches — the "something new")
    - `EMAIL_API_KEY` — your email provider key (Resend/SendGrid/etc.)
    - `TELEGRAM_BOT_TOKEN` — if you want Telegram trigger
+
+⚠️ **Never commit `.env` with real keys to GitHub.** It's already in `.gitignore`.
+
+The NVIDIA NIM key is used **locally only** (tested with a real key but never committed to this repo).
+
 2. Set `DEMO_MODE=false` in `.env`
 3. Run: `python3 main.py "Company Name" "City"`
 
