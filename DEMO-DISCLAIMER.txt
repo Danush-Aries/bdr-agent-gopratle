@@ -1,0 +1,21 @@
+# DEMO DISCLAIMER — GoPratle BDR Agent
+
+This project is a **demo assignment submission** for the GoPratle AI Workflow & Automation Intern role.
+
+## Important notices
+
+1. **No API keys are used.** The agent runs in demo mode (`DEMO_MODE=true`) using sample data only. No real keys (OpenRouter, Serper, Google Sheets, email providers) are required or included.
+
+2. **No emails or messages are sent.** The outreach step only prints a draft to the terminal. No real outreach, email, Telegram, or WhatsApp messages are sent to any person or company.
+
+3. **Sample data only.** The lead names, companies, cities, roles, and contact details shown in the output are illustrative samples, not real people.
+
+4. **Purpose.** This demonstrates the full pipeline (research → pitch → log → outreach) as requested in the assignment brief: build a lightweight BDR Lead Enrichment & Outreach Agent.
+
+To run the demo:
+
+```bash
+python3 main.py "Zomato" "Gurgaon"
+```
+
+No configuration needed for the demo run.
